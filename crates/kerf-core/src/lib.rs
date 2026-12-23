@@ -32,6 +32,7 @@ pub struct BuiltPartPayload {
     pub positions: Vec<f32>,
     pub normals: Vec<f32>,
     pub indices: Vec<u32>,
+    pub orig_vertex_indices: Vec<u32>,
 }
 
 /// Complete build result combining render meshes, resolved params, and canonical TOML.
@@ -81,6 +82,12 @@ pub fn scene_to_payload(
     for part in &scene.parts {
         let paabb = part.mesh.aabb();
         let (positions, normals, indices) = part.mesh.to_render_buffers(35.0);
+        let mut orig_vertex_indices = Vec::with_capacity(part.mesh.triangles.len() * 3);
+        for &[a, b, c] in &part.mesh.triangles {
+            orig_vertex_indices.push(a);
+            orig_vertex_indices.push(b);
+            orig_vertex_indices.push(c);
+        }
         parts.push(BuiltPartPayload {
             id: part.id.clone(),
             name: part.name.clone(),
@@ -94,6 +101,7 @@ pub fn scene_to_payload(
             positions,
             normals,
             indices,
+            orig_vertex_indices,
         });
     }
 

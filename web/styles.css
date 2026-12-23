@@ -1,0 +1,1187 @@
+/* ============================================================================
+   Kerf3D Studio — Swiss Industrial Precision CAD Instrument Stylesheet
+   Themes: "Drafting Vellum" (Light) & "Machined Graphite" (Dark)
+   ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  --bg: #F4F2EC;
+  --surface: #FAF9F5;
+  --surface-elev: #FFFFFF;
+  --surface-recess: #ECE9E0;
+  --border: #D8D3C8;
+  --border-strong: #BEB7A8;
+  --ink: #17171A;
+  --ink-muted: #625F58;
+  --ink-faint: #8C877C;
+  --accent: #E84C1E;
+  --accent-hover: #D03E14;
+  --accent-soft: rgba(232, 76, 30, 0.11);
+  --ok: #197A56;
+  --ok-soft: rgba(25, 122, 86, 0.12);
+  --warn: #C27803;
+  --warn-soft: rgba(194, 120, 3, 0.14);
+  --fail: #C82333;
+  --fail-soft: rgba(200, 35, 51, 0.12);
+  --hud-bg: rgba(250, 249, 245, 0.88);
+  --hud-shadow: 0 2px 10px rgba(23, 23, 26, 0.06);
+  --canvas-bg: #EFECE4;
+  --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --sans: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg: #101215;
+  --surface: #171A1F;
+  --surface-elev: #1E2229;
+  --surface-recess: #12151A;
+  --border: #282C35;
+  --border-strong: #3A404D;
+  --ink: #F1F0EA;
+  --ink-muted: #9096A4;
+  --ink-faint: #646A78;
+  --accent: #FF5C28;
+  --accent-hover: #FF7143;
+  --accent-soft: rgba(255, 92, 40, 0.15);
+  --ok: #34D399;
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.15);
+  --fail: #F87171;
+  --fail-soft: rgba(248, 113, 113, 0.16);
+  --hud-bg: rgba(23, 26, 31, 0.88);
+  --hud-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --canvas-bg: #12151A;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   Top Instrument Bar (46px)
+   ============================================================================ */
+.topbar {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+  z-index: 20;
+  position: relative;
+}
+
+.topbar-left,
+.topbar-center,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+
+.brand-tag {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  color: var(--ink-muted);
+}
+
+/* Segmented 3-Mode Switch */
+.mode-switch {
+  display: inline-flex;
+  background: var(--surface-recess);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.mode-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 5px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s, border-color 0.12s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mode-btn:hover {
+  color: var(--ink);
+}
+
+.mode-btn.active {
+  background: var(--surface-elev);
+  color: var(--ink);
+  border-color: var(--border-strong);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.mode-btn.active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+}
+
+/* Preset Bar */
+.preset-strip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.preset-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.preset-pill {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 5px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.preset-pill:hover {
+  color: var(--ink);
+  background: var(--surface-recess);
+}
+
+.preset-pill.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(232, 76, 30, 0.35);
+  font-weight: 600;
+}
+
+/* Utility Buttons */
+.btn-tool {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-elev);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 9px;
+  border-radius: 3px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+  text-decoration: none;
+}
+
+.btn-tool:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-recess);
+}
+
+.btn-tool.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.btn-icon {
+  padding: 5px 7px;
+}
+
+/* ============================================================================
+   Main Workbench Layout
+   ============================================================================ */
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 348px;
+  height: calc(100vh - 46px);
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* ============================================================================
+   Full-Bleed WebGL2 Viewport Stage
+   ============================================================================ */
+.viewport-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--canvas-bg);
+  overflow: hidden;
+}
+
+#gl-canvas,
+#hud-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#hud-canvas {
+  pointer-events: none;
+}
+
+.viewport-stage.drag-over::after {
+  content: attr(data-drop-hint);
+  position: absolute;
+  inset: 14px;
+  border: 2px dashed var(--accent);
+  background: var(--hud-bg);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* Floating Viewport HUDs */
+.hud-top-left {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 10;
+  flex-wrap: wrap;
+}
+
+.hud-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--hud-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2px;
+  gap: 2px;
+  box-shadow: var(--hud-shadow);
+  backdrop-filter: blur(8px);
+}
+
+.hud-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 4px 7px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s, border-color 0.12s;
+}
+
+.hud-btn:hover {
+  color: var(--ink);
+  background: var(--surface-recess);
+}
+
+.hud-btn.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: rgba(232, 76, 30, 0.35);
+}
+
+/* Top-Right Measure Banner */
+.hud-top-right {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.measure-pill {
+  background: var(--hud-bg);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  padding: 5px 9px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink);
+  box-shadow: var(--hud-shadow);
+  backdrop-filter: blur(8px);
+}
+
+.measure-pill.hidden {
+  display: none;
+}
+
+/* Bottom-Left Live WASM Telemetry Pill */
+.telemetry-pill {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--hud-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 6px 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  box-shadow: var(--hud-shadow);
+  backdrop-filter: blur(8px);
+}
+
+.tel-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex-shrink: 0;
+}
+
+.tel-dot.bad {
+  background: var(--fail);
+}
+
+.tel-sep {
+  color: var(--border-strong);
+}
+
+.tel-muted {
+  color: var(--ink-muted);
+}
+
+/* Bottom-Center Instrument Control Rail */
+.viewport-rail {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--hud-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 5px 10px;
+  box-shadow: var(--hud-shadow);
+  backdrop-filter: blur(8px);
+  max-width: calc(100% - 260px);
+}
+
+.rail-section {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rail-section.hidden {
+  display: none;
+}
+
+.rail-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+}
+
+.rail-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.rail-val {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  min-width: 34px;
+  text-align: right;
+}
+
+.mini-range {
+  width: 82px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Bottom-Right Thermal Scale Legend */
+.heatmap-legend {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 10;
+  background: var(--hud-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 7px 10px;
+  width: 176px;
+  box-shadow: var(--hud-shadow);
+  backdrop-filter: blur(8px);
+}
+
+.heatmap-legend.hidden {
+  display: none;
+}
+
+.legend-title {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--ink-muted);
+  margin-bottom: 5px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.legend-bar {
+  height: 8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #2A6F7F 0%, #3BA99C 30%, #E8B63E 56%, #F06423 80%, #D91E2A 100%);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.legend-bar.overhang-bar {
+  background: linear-gradient(90deg, #7C8492 0%, #7C8492 50%, #E84C1E 50%, #E84C1E 100%);
+}
+
+.legend-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  margin-top: 4px;
+}
+
+/* ============================================================================
+   Right Precision Inspector Panel (348px)
+   ============================================================================ */
+.inspector {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.inspector::-webkit-scrollbar {
+  width: 6px;
+}
+
+.inspector::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+
+.model-header {
+  padding: 13px 14px 11px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-elev);
+}
+
+.model-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.model-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.part-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.model-dims {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.model-note {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.38;
+}
+
+/* Inspector Mode Panes */
+.mode-pane {
+  display: none;
+  flex-direction: column;
+}
+
+.mode-pane.active {
+  display: flex;
+}
+
+.panel-section {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.link-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+/* Parametric Sliders */
+.param-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.param-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+}
+
+.param-name {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.param-value {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.param-unit {
+  color: var(--ink-faint);
+  font-size: 10px;
+  margin-left: 2px;
+}
+
+/* Precision Machined Range Input */
+input[type="range"].cad-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 1px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].cad-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--ink);
+  border: 1px solid var(--surface-elev);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+input[type="range"].cad-slider::-webkit-slider-thumb:hover {
+  background: var(--accent);
+}
+
+input[type="range"].cad-slider::-moz-range-thumb {
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--ink);
+  border: 1px solid var(--surface-elev);
+  cursor: pointer;
+}
+
+/* BYOK AI Copilot */
+.ai-textarea {
+  width: 100%;
+  min-height: 62px;
+  resize: vertical;
+  background: var(--surface-recess);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 8px 9px;
+  outline: none;
+}
+
+.ai-textarea:focus {
+  border-color: var(--accent);
+}
+
+.ai-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 7px;
+  gap: 8px;
+}
+
+.btn-primary {
+  appearance: none;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 6px 11px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ai-config-drawer {
+  margin-top: 9px;
+  padding: 9px;
+  background: var(--surface-recess);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ai-config-drawer.hidden {
+  display: none;
+}
+
+.field-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.field-row label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.cad-input,
+.cad-select {
+  width: 100%;
+  background: var(--surface-elev);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 7px;
+  outline: none;
+}
+
+.cad-input:focus,
+.cad-select:focus {
+  border-color: var(--accent);
+}
+
+.status-msg {
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.status-msg.error {
+  color: var(--fail);
+}
+
+.status-msg.ok {
+  color: var(--ok);
+}
+
+/* Recipe TOML Drawer */
+.toml-editor {
+  width: 100%;
+  height: 170px;
+  background: var(--surface-recess);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+  padding: 8px;
+  resize: vertical;
+  outline: none;
+}
+
+.toml-editor:focus {
+  border-color: var(--accent);
+}
+
+.collapsible-body.hidden {
+  display: none;
+}
+
+/* ============================================================================
+   TRY Mode — Swiss Instrument Telemetry & Stress Readouts
+   ============================================================================ */
+.verdict-panel {
+  background: var(--surface-elev);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 11px 12px;
+}
+
+.verdict-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sf-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--ink-muted);
+}
+
+.sf-value {
+  font-family: var(--mono);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.verdict-stamp {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 4px 9px;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+}
+
+.verdict-stamp.PASS {
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.verdict-stamp.WARN {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.verdict-stamp.FAIL {
+  color: var(--fail);
+  background: var(--fail-soft);
+}
+
+.stress-meter {
+  margin-top: 10px;
+}
+
+.stress-meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+
+.stress-track {
+  height: 6px;
+  background: var(--surface-recess);
+  border: 1px solid var(--border);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.stress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.15s ease;
+}
+
+.verdict-subrow {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Material & Axis Chip Grids */
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.chip-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-elev);
+  color: var(--ink-muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 7px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+
+.chip-btn:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.chip-btn.active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+/* 2x2 Printability Matrix */
+.audit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.audit-cell {
+  background: var(--surface-elev);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 8px 9px;
+}
+
+.audit-k {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.audit-v {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-top: 3px;
+  color: var(--ink);
+}
+
+.audit-v.ok {
+  color: var(--ok);
+}
+
+.audit-v.warn {
+  color: var(--warn);
+}
+
+.audit-v.fail {
+  color: var(--fail);
+}
+
+.audit-s {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.assumptions-text {
+  font-size: 11px;
+  line-height: 1.42;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+/* ============================================================================
+   BUILD Mode — Summary Strip, BOM Table & 1-Click Exports
+   ============================================================================ */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.bom-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bom-table th {
+  text-align: left;
+  font-size: 9px;
+  letter-spacing: 0.07em;
+  color: var(--ink-muted);
+  padding: 4px 4px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bom-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.bom-table td.num,
+.bom-table th.num {
+  text-align: right;
+}
+
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+  margin-right: 5px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  vertical-align: middle;
+}
+
+.export-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.export-btn {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--surface-elev);
+  color: var(--ink);
+  border-radius: 3px;
+  padding: 9px 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.export-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-recess);
+}
+
+.export-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.export-btn.primary:hover {
+  background: var(--accent-hover);
+}
+
+.export-btn.primary .export-sub {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.export-main {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.export-sub {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.export-ext {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  opacity: 0.85;
+}
+
+@media (max-width: 960px) {
+  .workbench {
+    grid-template-columns: 1fr;
+    grid-template-rows: 58vh 1fr;
+  }
+  .inspector {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+  .preset-strip {
+    display: none;
+  }
+}

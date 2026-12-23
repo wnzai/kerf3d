@@ -1,4 +1,5 @@
 mod mcp;
+mod studio;
 
 use clap::{Parser, Subcommand};
 use kerf_core::analysis::AnalysisOptions;
@@ -75,11 +76,17 @@ enum Commands {
     },
     /// Run stdio JSON-RPC 2.0 Model Context Protocol (MCP) server
     Mcp,
-    /// Launch local Web Studio (Round 2)
+    /// Launch local single-binary Kerf3D Web Studio server
     Studio {
-        /// HTTP port for the local Web Studio server
+        /// Bind host address
+        #[arg(long, default_value = "127.0.0.1")]
+        host: String,
+        /// HTTP port for the local Web Studio server (0 = ephemeral port)
         #[arg(long, default_value_t = 7830)]
         port: u16,
+        /// Opt-in flag to open the Studio URL in the default browser
+        #[arg(long, default_value_t = false)]
+        open: bool,
     },
 }
 
@@ -379,11 +386,6 @@ fn run(cli: Cli) -> Result<(), String> {
             Ok(())
         }
         Commands::Mcp => mcp::run_mcp_stdio().map_err(|e| e.to_string()),
-        Commands::Studio { port } => {
-            println!(
-                "Kerf3D Web Studio (port {port}) is scheduled for Round 2. Use `kerf3d presets`, `kerf3d build`, `kerf3d inspect`, `kerf3d bench`, or `kerf3d mcp` today."
-            );
-            Ok(())
-        }
+        Commands::Studio { host, port, open } => studio::serve_studio(&host, port, open),
     }
 }

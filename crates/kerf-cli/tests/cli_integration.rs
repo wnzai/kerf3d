@@ -1,5 +1,6 @@
 use serde_json::Value;
-use std::io::Write;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpStream;
 use std::process::{Command, Stdio};
 
 fn kerf3d_bin() -> &'static str {
@@ -171,4 +172,69 @@ fn cli_mcp_stdio_jsonrpc_roundtrip() {
     assert!(std::fs::metadata(&export_path).unwrap().len() > 200);
 
     let _ = std::fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn cli_studio_serves_embedded_html_and_wasm() {
+    let mut child = Command::new(kerf3d_bin())
+        .args(["studio", "--host", "127.0.0.1", "--port", "0"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn kerf3d studio");
+
+    let stdout = child.stdout.take().expect("studio stdout");
+    let mut reader = BufReader::new(stdout);
+    let mut line = String::new();
+    reader.read_line(&mut line).expect("read bound URL");
+    let url = line
+        .trim()
+        .strip_prefix("Kerf3D Studio serving at ")
+        .expect("expected serving URL prefix");
+    let addr = url.strip_prefix("http://").expect("expected http:// URL");
+
+    let http_get = |path: &str| -> (String, Vec<u8>) {
+        let mut conn = TcpStream::connect(addr).expect("connect to studio");
+        write!(
+            conn,
+            "GET {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\n\r\n"
+        )
+        .unwrap();
+        let mut buf = Vec::new();
+        conn.read_to_end(&mut buf).unwrap();
+        let sep = buf
+            .windows(4)
+            .position(|w| w == b"\r\n\r\n")
+            .expect("HTTP header separator");
+        let headers = String::from_utf8_lossy(&buf[..sep]).to_string();
+        let body = buf[sep + 4..].to_vec();
+        (headers, body)
+    };
+
+    // 1. index.html
+    let (h_html, b_html) = http_get("/");
+    assert!(h_html.contains("200 OK"), "unexpected html status: {h_html}");
+    assert!(h_html.contains("text/html"), "unexpected html mime: {h_html}");
+    let html_str = String::from_utf8_lossy(&b_html);
+    assert!(html_str.contains("KERF3D") && html_str.contains("gl-canvas"));
+
+    // 2. pkg/kerf_wasm_bg.wasm with exact application/wasm MIME + WASM magic bytes
+    let (h_wasm, b_wasm) = http_get("/pkg/kerf_wasm_bg.wasm");
+    assert!(h_wasm.contains("200 OK"), "unexpected wasm status: {h_wasm}");
+    assert!(
+        h_wasm.contains("Content-Type: application/wasm"),
+        "expected application/wasm header, got: {h_wasm}"
+    );
+    assert_eq!(&b_wasm[0..4], b"\0asm", "missing WASM magic header");
+    assert!(b_wasm.len() > 100_000, "wasm binary unexpectedly small");
+
+    // 3. pkg/kerf_wasm.js
+    let (h_js, b_js) = http_get("/pkg/kerf_wasm.js");
+    assert!(h_js.contains("200 OK"));
+    assert!(h_js.contains("application/javascript"));
+    assert!(!b_js.is_empty());
+
+    // 4. Cleanly terminate background studio server
+    let _ = child.kill();
+    let _ = child.wait();
 }

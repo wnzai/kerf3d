@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kerf3D — Local-First Parametric 3D CAD &amp; Printability Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Top Instrument Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand" title="Kerf3D Pure-Rust WASM CAD Studio">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" rx="3" stroke="currentColor" stroke-width="2" />
+          <path d="M7 9H25M12 9V24M20 9V17" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" />
+          <path d="M12 19L23 19" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="square" />
+          <circle cx="23" cy="19" r="2.2" fill="var(--accent)" />
+        </svg>
+        <span class="brand-name">KERF3D</span>
+        <span class="brand-tag">WASM</span>
+      </div>
+
+      <nav class="mode-switch" role="tablist" aria-label="Studio Mode">
+        <button class="mode-btn active" data-mode="design" data-i18n="mode_design">01 DESIGN</button>
+        <button class="mode-btn" data-mode="try" data-i18n="mode_try">02 TRY</button>
+        <button class="mode-btn" data-mode="build" data-i18n="mode_build">03 BUILD</button>
+      </nav>
+    </div>
+
+    <div class="topbar-center">
+      <div id="preset-strip" class="preset-strip" aria-label="Built-in Presets"></div>
+      <input id="file-import-input" type="file" accept=".stl,.obj,.3mf" hidden />
+      <button id="btn-import" class="btn-tool" title="Import .STL, .OBJ, or .3MF">
+        <span>↑</span><span data-i18n="import_btn">Import Mesh</span>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btn-lang" class="btn-tool" title="Switch Language">中文</button>
+      <button id="btn-theme" class="btn-tool btn-icon" title="Toggle Drafting Vellum / Machined Graphite Theme">◐</button>
+      <a class="btn-tool btn-icon" href="https://github.com/wnzai/kerf3d" target="_blank" rel="noopener" title="Kerf3D Repository">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Workbench -->
+  <main class="workbench">
+    <!-- Full-Bleed WebGL2 3D Viewport -->
+    <section id="viewport-stage" class="viewport-stage" data-drop-hint="DROP .STL · .OBJ · .3MF TO INSPECT &amp; CONVERT">
+      <canvas id="gl-canvas"></canvas>
+      <canvas id="hud-canvas"></canvas>
+
+      <!-- Top-Left Camera & Inspection Controls -->
+      <div class="hud-top-left">
+        <div class="hud-group" role="group" aria-label="Camera Presets">
+          <button class="hud-btn" data-cam="iso" data-i18n="cam_iso">ISO</button>
+          <button class="hud-btn" data-cam="top" data-i18n="cam_top">TOP</button>
+          <button class="hud-btn" data-cam="front" data-i18n="cam_front">FRONT</button>
+          <button class="hud-btn" data-cam="right" data-i18n="cam_right">RIGHT</button>
+          <button class="hud-btn" data-cam="reset" data-i18n="cam_reset">RESET</button>
+        </div>
+
+        <div class="hud-group" role="group" aria-label="Viewport Overlays">
+          <button id="btn-dim" class="hud-btn active" data-i18n="tool_dim">DIM</button>
+          <button id="btn-measure" class="hud-btn" data-i18n="tool_measure">MEASURE</button>
+          <button id="btn-slice-toggle" class="hud-btn" data-i18n="tool_slice">SLICE</button>
+        </div>
+      </div>
+
+      <!-- Top-Right Measure Readout -->
+      <div class="hud-top-right">
+        <div id="measure-pill" class="measure-pill hidden">Click 2 points on mesh</div>
+      </div>
+
+      <!-- Bottom-Left Live WASM Telemetry Pill -->
+      <div id="telemetry-pill" class="telemetry-pill">
+        <span id="tel-dot" class="tel-dot"></span>
+        <span id="tel-watertight">WATERTIGHT ✓</span>
+        <span class="tel-sep">·</span>
+        <span id="tel-euler">χ=2</span>
+        <span class="tel-sep">·</span>
+        <span id="tel-tris">0 TRIS</span>
+        <span class="tel-sep">·</span>
+        <span id="tel-ms" class="tel-muted">0.0 ms WASM</span>
+      </div>
+
+      <!-- Bottom-Center Precision Tool Rail -->
+      <div class="viewport-rail">
+        <!-- Explode Slider -->
+        <div id="rail-explode" class="rail-section">
+          <span class="rail-label" data-i18n="tool_explode">EXPLODE</span>
+          <input id="slider-explode" class="mini-range" type="range" min="0" max="100" step="1" value="0" />
+          <span id="val-explode" class="rail-val">0%</span>
+        </div>
+
+        <!-- Cross-Section Slicer -->
+        <div id="rail-slice" class="rail-section hidden">
+          <span class="rail-divider"></span>
+          <button class="hud-btn slice-axis active" data-axis="0" data-i18n="slice_off">OFF</button>
+          <button class="hud-btn slice-axis" data-axis="1">X</button>
+          <button class="hud-btn slice-axis" data-axis="2">Y</button>
+          <button class="hud-btn slice-axis" data-axis="3">Z</button>
+          <input id="slider-slice" class="mini-range" type="range" min="5" max="95" step="1" value="52" />
+          <span id="val-slice" class="rail-val">52%</span>
+        </div>
+
+        <!-- TRY Overlays (Heatmap & Articulation Motion) -->
+        <div id="rail-try" class="rail-section hidden">
+          <span class="rail-divider"></span>
+          <button class="hud-btn heat-btn active" data-heat="none" data-i18n="heat_off">SOLID</button>
+          <button class="hud-btn heat-btn" data-heat="stress" data-i18n="heat_stress">STRESS</button>
+          <button class="hud-btn heat-btn" data-heat="overhang" data-i18n="heat_overhang">OVERHANG</button>
+        </div>
+
+        <div id="rail-motion" class="rail-section hidden">
+          <span class="rail-divider"></span>
+          <button id="btn-motion-play" class="hud-btn" data-i18n="motion_play">PLAY</button>
+          <input id="slider-motion" class="mini-range" type="range" min="0" max="100" step="1" value="0" />
+        </div>
+      </div>
+
+      <!-- Bottom-Right Thermal Scale Legend -->
+      <div id="heatmap-legend" class="heatmap-legend hidden">
+        <div class="legend-title">
+          <span id="legend-label">VON MISES MPa</span>
+          <span id="legend-yield" class="mono">YIELD 50</span>
+        </div>
+        <div id="legend-bar" class="legend-bar"></div>
+        <div class="legend-ticks">
+          <span id="legend-min">0.0</span>
+          <span id="legend-mid">2.5</span>
+          <span id="legend-max">5.0 MPa</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Precision Inspector -->
+    <aside class="inspector">
+      <div class="model-header">
+        <div class="model-title-row">
+          <h1 id="model-title" class="model-title">Loading Kerf3D WASM...</h1>
+          <span id="part-badge" class="part-badge">1 PART</span>
+        </div>
+        <div id="model-dims" class="model-dims">— × — × — mm</div>
+        <div id="model-note" class="model-note"></div>
+      </div>
+
+      <!-- 01 DESIGN MODE -->
+      <div id="pane-design" class="mode-pane active">
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-label" data-i18n="sec_params">PARAMETERS</span>
+            <button id="btn-reset-params" class="link-btn" data-i18n="btn_reset_params">Reset</button>
+          </div>
+          <div id="param-list" class="param-list"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-label" data-i18n="sec_ai">BYOK AI COPILOT</span>
+            <button id="btn-ai-toggle" class="link-btn" data-i18n="btn_ai_settings">Provider</button>
+          </div>
+          <textarea id="ai-prompt" class="ai-textarea" placeholder="Describe a functional 3D-printable part or tweak..."></textarea>
+          <div class="ai-actions">
+            <span id="ai-provider-pill" class="mono" style="font-size:10px;color:var(--ink-muted)">OpenAI · local key</span>
+            <button id="btn-ai-generate" class="btn-primary" data-i18n="btn_generate">Generate TOML</button>
+          </div>
+          <div id="ai-config-drawer" class="ai-config-drawer hidden">
+            <div class="field-row">
+              <label for="ai-provider">Provider</label>
+              <select id="ai-provider" class="cad-select">
+                <option value="openai">OpenAI (Chat Completions)</option>
+                <option value="anthropic">Anthropic (Messages API)</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="ollama">Ollama (Local)</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <label for="ai-endpoint">Endpoint URL</label>
+              <input id="ai-endpoint" class="cad-input" type="text" />
+            </div>
+            <div class="field-row">
+              <label for="ai-model">Model</label>
+              <input id="ai-model" class="cad-input" type="text" />
+            </div>
+            <div class="field-row">
+              <label for="ai-key">API Key (localStorage only)</label>
+              <input id="ai-key" class="cad-input" type="password" placeholder="sk-... (optional for Ollama)" />
+            </div>
+            <div style="font-size:10px;color:var(--ink-faint)" data-i18n="ai_key_note">
+              Stored in browser localStorage only. Requests go directly to your chosen provider.
+            </div>
+          </div>
+          <div id="ai-status" class="status-msg"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-label" data-i18n="sec_recipe">RECIPE TOML</span>
+            <button id="btn-toml-toggle" class="link-btn">Expand</button>
+          </div>
+          <div id="toml-drawer" class="collapsible-body hidden">
+            <textarea id="toml-editor" class="toml-editor" spellcheck="false"></textarea>
+            <div class="ai-actions">
+              <span id="toml-status" class="status-msg" style="margin:0"></span>
+              <button id="btn-apply-toml" class="btn-tool" data-i18n="btn_apply_toml">Apply TOML</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 TRY MODE -->
+      <div id="pane-try" class="mode-pane">
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-label" data-i18n="sec_load_audit">STRUCTURAL LOAD AUDIT</span>
+          </div>
+          <div class="verdict-panel">
+            <div class="verdict-top">
+              <div>
+                <div class="sf-label" data-i18n="lbl_safety_factor">SAFETY FACTOR</div>
+                <div id="try-sf" class="sf-value">—</div>
+              </div>
+              <div id="try-verdict" class="verdict-stamp PASS">PASS</div>
+            </div>
+            <div class="stress-meter">
+              <div class="stress-meter-labels">
+                <span><span data-i18n="lbl_peak_stress">PEAK STRESS</span>: <strong id="try-peak">—</strong></span>
+                <span style="color:var(--ink-muted)"><span data-i18n="lbl_yield">YIELD</span> <span id="try-yield">—</span></span>
+              </div>
+              <div class="stress-track">
+                <div id="try-stress-fill" class="stress-fill" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="verdict-subrow">
+              <span style="color:var(--ink-muted)" data-i18n="lbl_deflection">EST. DEFLECTION</span>
+              <strong id="try-deflection">— mm</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-label" data-i18n="sec_sim_controls">TEST CONDITIONS</span>
+          </div>
+
+          <div class="param-list">
+            <div>
+              <div class="sf-label" data-i18n="lbl_material">MATERIAL</div>
+              <div id="material-chips" class="chip-grid">
+                <button class="chip-btn active" data-mat="pla">PLA</button>
+                <button class="chip-btn" data-mat="petg">PETG</button>
+                <button class="chip-btn" data-mat="abs">ABS</button>
+                <button class="chip-btn" data-mat="asa">ASA</button>
+                <button class="chip-btn" data-mat="pa12">PA12</button>
+                <button class="chip-btn" data-mat="tpu">TPU</button>
+                <button class="chip-btn" data-mat="resin">RESIN</button>
+              </div>
+            </div>
+
+            <div class="param-row">
+              <div class="param-top">
+                <span class="param-name" data-i18n="lbl_load">APPLIED LOAD</span>
+                <span class="param-value"><span id="val-load-kg">5.0</span><span class="param-unit">kg</span></span>
+              </div>
+              <input id="slider-load-kg" class="cad-slider" type="range" min="0.5" max="25.0" step="0.5" value="5.0" />
+            </div>
+
+            <div>
+              <div class="sf-label" data-i18n="lbl_axis">LOAD AXIS</div>
+              <div id="axis-chips" class="chip-grid">
+                <button class="chip-btn active" data-load-axis="-z">-Z</button>
+                <button class="chip-btn" data-load-axis="-y">-Y</button>
+                <button class="chip-btn" data-load-axis="+x">+X</button>
+                <button class="chip-btn" data-load-axis="-x">-X</button>
+                <button class="chip-btn" data-load-axis="+y">+Y</button>
+                <button class="chip-btn" data-load-axis="+z">+Z</button>
+              </div>
+            </div>
+
+            <div class="param-row">
+              <div class="param-top">
+                <span class="param-name" data-i18n="lbl_overhang_deg">OVERHANG LIMIT</span>
+                <span class="param-value"><span id="val-overhang-deg">45</span><span class="param-unit">°</span></span>
+              </div>
+              <input id="slider-overhang-deg" class="cad-slider" type="range" min="35" max="60" step="1" value="45" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-label" data-i18n="sec_printability">PRINTABILITY &amp; TOPOLOGY</span>
+          </div>
+          <div class="audit-grid">
+            <div class="audit-cell">
+              <div class="audit-k" data-i18n="lbl_watertight">WATERTIGHT</div>
+              <div id="aud-watertight" class="audit-v ok">YES</div>
+              <div id="aud-edges" class="audit-s">0 open · 0 nm</div>
+            </div>
+            <div class="audit-cell">
+              <div class="audit-k" data-i18n="lbl_stability">BED STABILITY</div>
+              <div id="aud-stable" class="audit-v ok">STABLE</div>
+              <div id="aud-margin" class="audit-s">+0.0 mm margin</div>
+            </div>
+            <div class="audit-cell">
+              <div class="audit-k" data-i18n="lbl_overhangs">OVERHANGS</div>
+              <div id="aud-overhang" class="audit-v">0.0%</div>
+              <div id="aud-overhang-sub" class="audit-s">0 mm² · free</div>
+            </div>
+            <div class="audit-cell">
+              <div class="audit-k" data-i18n="lbl_topology">EULER / AREA</div>
+              <div id="aud-euler" class="audit-v">χ = 2</div>
+              <div id="aud-area" class="audit-s">0 cm²</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-label" data-i18n="sec_assumptions">MODEL ASSUMPTIONS</span>
+          </div>
+          <p id="try-limitations" class="assumptions-text"></p>
+        </div>
+      </div>
+
+      <!-- 03 BUILD MODE -->
+      <div id="pane-build" class="mode-pane">
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-label" data-i18n="sec_print_summary">PRINT ESTIMATE</span>
+            <span id="build-mat-tag" class="part-badge">PLA</span>
+          </div>
+          <div class="summary-strip">
+            <div class="audit-cell">
+              <div class="audit-k" data-i18n="lbl_weight">WEIGHT</div>
+              <div id="bld-mass" class="audit-v">— g</div>
+            </div>
+            <div class="audit-cell">
+              <div class="audit-k" data-i18n="lbl_filament">FILAMENT</div>
+              <div id="bld-filament" class="audit-v">— m</div>
+            </div>
+            <div class="audit-cell">
+              <div class="audit-k" data-i18n="lbl_time">EST. TIME</div>
+              <div id="bld-time" class="audit-v">— min</div>
+            </div>
+            <div class="audit-cell">
+              <div class="audit-k" data-i18n="lbl_cost">EST. COST</div>
+              <div id="bld-cost" class="audit-v">$—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-label" data-i18n="sec_bom">PARTS / BOM</span>
+          </div>
+          <table class="bom-table">
+            <thead>
+              <tr>
+                <th data-i18n="col_part">PART</th>
+                <th class="num" data-i18n="col_dims">W×D×H mm</th>
+                <th class="num" data-i18n="col_vol">VOL cm³</th>
+                <th class="num" data-i18n="col_mass">MASS g</th>
+              </tr>
+            </thead>
+            <tbody id="bom-body"></tbody>
+          </table>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span class="section-label" data-i18n="sec_exports">VERIFIED CLIENT-SIDE EXPORTS</span>
+          </div>
+          <div class="export-stack">
+            <button class="export-btn primary" data-export="3mf">
+              <div>
+                <div class="export-main">3MF PRINT PACKAGE</div>
+                <div class="export-sub" data-i18n="exp_3mf_sub">Bambu · Prusa · OrcaSlicer · Multi-Part</div>
+              </div>
+              <span class="export-ext">.3MF</span>
+            </button>
+            <button class="export-btn" data-export="stl">
+              <div>
+                <div class="export-main">BINARY STL MESH</div>
+                <div class="export-sub" data-i18n="exp_stl_sub">Binary Triangle Mesh · Universal</div>
+              </div>
+              <span class="export-ext">.STL</span>
+            </button>
+            <button class="export-btn" data-export="step">
+              <div>
+                <div class="export-main">CAD STEP SOLID</div>
+                <div class="export-sub" data-i18n="exp_step_sub">ISO 10303-21 AP214 · FreeCAD / Fusion</div>
+              </div>
+              <span class="export-ext">.STEP</span>
+            </button>
+            <button class="export-btn" data-export="obj">
+              <div>
+                <div class="export-main">WAVEFRONT OBJ</div>
+                <div class="export-sub" data-i18n="exp_obj_sub">Wavefront Multi-Part Groups</div>
+              </div>
+              <span class="export-ext">.OBJ</span>
+            </button>
+            <button class="export-btn" data-export="json">
+              <div>
+                <div class="export-main">AUDIT &amp; LOAD REPORT</div>
+                <div class="export-sub" data-i18n="exp_json_sub">Complete Audit &amp; Load JSON</div>
+              </div>
+              <span class="export-ext">.JSON</span>
+            </button>
+          </div>
+          <div id="export-status" class="status-msg"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

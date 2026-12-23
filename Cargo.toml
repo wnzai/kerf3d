@@ -21,3 +21,9 @@ crc32fast = "1"
 clap = { version = "4", features = ["derive"] }
 wasm-bindgen = "0.2"
 kerf-core = { path = "crates/kerf-core" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = "s"
+

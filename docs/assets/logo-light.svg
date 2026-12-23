@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 56" width="260" height="56" fill="none">
+  <rect x="4" y="8" width="40" height="40" rx="5" fill="#FAF9F5" stroke="#17171A" stroke-width="2.5"/>
+  <path d="M12 18H36M19 18V38M29 18V28" stroke="#17171A" stroke-width="2.8" stroke-linecap="square"/>
+  <path d="M19 31H33" stroke="#E84C1E" stroke-width="3" stroke-linecap="square"/>
+  <circle cx="33" cy="31" r="2.8" fill="#E84C1E"/>
+  <text x="56" y="34" fill="#17171A" font-family="'Space Grotesk', 'Inter', -apple-system, sans-serif" font-size="25" font-weight="700" letter-spacing="2.4">KERF3D</text>
+  <rect x="180" y="17" width="72" height="19" rx="2.5" fill="#F4F2EC" stroke="#D8D3C8" stroke-width="1.2"/>
+  <text x="216" y="30" text-anchor="middle" fill="#625F58" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" font-weight="600" letter-spacing="1.2">RUST·WASM</text>
+</svg>

@@ -451,9 +451,9 @@ material = "pla"
 [parts.motion]
 type = "hinge"
 pivot = [0.0, "width_mm * 0.5 + wall_mm * 0.8", "height_mm * 0.72"]
-axis = [1.0, 0.0, 0.0]
+axis = [-1.0, 0.0, 0.0]
 min_deg = 0.0
-max_deg = 115.0
+max_deg = 110.0
 
 [parts.shape]
 op = "union"
