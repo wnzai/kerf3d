@@ -735,11 +735,10 @@ fn triangulate_ear_clip(poly: &[(Vec2, usize)]) -> Result<Vec<[usize; 3]>> {
                 continue;
             }
             let mut contains_other = false;
-            for j in 0..n {
+            for (j, &pj) in ring.iter().enumerate() {
                 if j == i || j == (i + n - 1) % n || j == (i + 1) % n {
                     continue;
                 }
-                let pj = ring[j];
                 if pj.1 == prev.1 || pj.1 == curr.1 || pj.1 == next.1 {
                     continue;
                 }

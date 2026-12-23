@@ -484,10 +484,20 @@ function renderBuildPane() {
   }
 }
 
+function syncViewportRailVisibility() {
+  const rail = $('viewport-rail');
+  if (!rail) return;
+  const anyVisible = Array.from(rail.querySelectorAll('.rail-section')).some(
+    (el) => !el.classList.contains('hidden')
+  );
+  rail.classList.toggle('hidden', !anyVisible);
+}
+
 function updateMotionRail() {
   const hasMotion = (state.payload?.parts || []).some((p) => !!p.motion);
   $('rail-motion').classList.toggle('hidden', !hasMotion);
   $('rail-explode').classList.toggle('hidden', (state.payload?.parts?.length || 0) <= 1);
+  syncViewportRailVisibility();
 }
 
 function escapeHtml(s) {
@@ -790,6 +800,7 @@ function wireEvents() {
       document.querySelectorAll('.slice-axis').forEach((b) => b.classList.toggle('active', b.dataset.axis === '0'));
       state.viewport.setClip(0, state.sliceFrac);
     }
+    syncViewportRailVisibility();
   });
 
   document.querySelectorAll('.slice-axis').forEach((btn) => {
@@ -1008,6 +1019,7 @@ async function boot() {
       $('slider-slice').value = String(Math.round(frac * 100));
       $('val-slice').textContent = `${Math.round(frac * 100)}%`;
       state.viewport.setClip(axis, frac);
+      syncViewportRailVisibility();
       state.viewport.renderFrame();
     },
     setMotionPhase: (phase) => {

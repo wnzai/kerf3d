@@ -76,64 +76,64 @@
         <div id="measure-pill" class="measure-pill hidden">Click 2 points on mesh</div>
       </div>
 
-      <!-- Bottom-Left Live WASM Telemetry Pill -->
-      <div id="telemetry-pill" class="telemetry-pill">
-        <span id="tel-dot" class="tel-dot"></span>
-        <span id="tel-watertight">WATERTIGHT ✓</span>
-        <span class="tel-sep">·</span>
-        <span id="tel-euler">χ=2</span>
-        <span class="tel-sep">·</span>
-        <span id="tel-tris">0 TRIS</span>
-        <span class="tel-sep">·</span>
-        <span id="tel-ms" class="tel-muted">0.0 ms WASM</span>
-      </div>
-
-      <!-- Bottom-Center Precision Tool Rail -->
-      <div class="viewport-rail">
-        <!-- Explode Slider -->
-        <div id="rail-explode" class="rail-section">
-          <span class="rail-label" data-i18n="tool_explode">EXPLODE</span>
-          <input id="slider-explode" class="mini-range" type="range" min="0" max="100" step="1" value="0" />
-          <span id="val-explode" class="rail-val">0%</span>
+      <!-- Unified Bottom Instrument Bar (Zero Overlap Guarantee) -->
+      <div class="hud-bottom">
+        <!-- Bottom-Left Live WASM Telemetry Pill -->
+        <div id="telemetry-pill" class="telemetry-pill">
+          <span id="tel-dot" class="tel-dot"></span>
+          <span id="tel-watertight">WATERTIGHT ✓</span>
+          <span class="tel-sep">·</span>
+          <span id="tel-euler">χ=2</span>
+          <span class="tel-sep">·</span>
+          <span id="tel-tris">0 TRIS</span>
+          <span class="tel-sep">·</span>
+          <span id="tel-ms" class="tel-muted">0.0 ms WASM</span>
         </div>
 
-        <!-- Cross-Section Slicer -->
-        <div id="rail-slice" class="rail-section hidden">
-          <span class="rail-divider"></span>
-          <button class="hud-btn slice-axis active" data-axis="0" data-i18n="slice_off">OFF</button>
-          <button class="hud-btn slice-axis" data-axis="1">X</button>
-          <button class="hud-btn slice-axis" data-axis="2">Y</button>
-          <button class="hud-btn slice-axis" data-axis="3">Z</button>
-          <input id="slider-slice" class="mini-range" type="range" min="5" max="95" step="1" value="52" />
-          <span id="val-slice" class="rail-val">52%</span>
+        <!-- Bottom-Center Precision Tool Rail (auto-hidden when empty) -->
+        <div id="viewport-rail" class="viewport-rail hidden">
+          <!-- Explode Slider -->
+          <div id="rail-explode" class="rail-section hidden">
+            <span class="rail-label" data-i18n="tool_explode">EXPLODE</span>
+            <input id="slider-explode" class="mini-range" type="range" min="0" max="100" step="1" value="0" />
+            <span id="val-explode" class="rail-val">0%</span>
+          </div>
+
+          <!-- Cross-Section Slicer -->
+          <div id="rail-slice" class="rail-section hidden">
+            <button class="hud-btn slice-axis active" data-axis="0" data-i18n="slice_off">OFF</button>
+            <button class="hud-btn slice-axis" data-axis="1">X</button>
+            <button class="hud-btn slice-axis" data-axis="2">Y</button>
+            <button class="hud-btn slice-axis" data-axis="3">Z</button>
+            <input id="slider-slice" class="mini-range" type="range" min="5" max="95" step="1" value="52" />
+            <span id="val-slice" class="rail-val">52%</span>
+          </div>
+
+          <!-- TRY Overlays (Heatmap & Articulation Motion) -->
+          <div id="rail-try" class="rail-section hidden">
+            <button class="hud-btn heat-btn active" data-heat="none" data-i18n="heat_off">SOLID</button>
+            <button class="hud-btn heat-btn" data-heat="stress" data-i18n="heat_stress">STRESS</button>
+            <button class="hud-btn heat-btn" data-heat="overhang" data-i18n="heat_overhang">OVERHANG</button>
+          </div>
+
+          <div id="rail-motion" class="rail-section hidden">
+            <button id="btn-motion-play" class="hud-btn" data-i18n="motion_play">PLAY</button>
+            <input id="slider-motion" class="mini-range" type="range" min="0" max="100" step="1" value="0" />
+          </div>
         </div>
 
-        <!-- TRY Overlays (Heatmap & Articulation Motion) -->
-        <div id="rail-try" class="rail-section hidden">
-          <span class="rail-divider"></span>
-          <button class="hud-btn heat-btn active" data-heat="none" data-i18n="heat_off">SOLID</button>
-          <button class="hud-btn heat-btn" data-heat="stress" data-i18n="heat_stress">STRESS</button>
-          <button class="hud-btn heat-btn" data-heat="overhang" data-i18n="heat_overhang">OVERHANG</button>
-        </div>
-
-        <div id="rail-motion" class="rail-section hidden">
-          <span class="rail-divider"></span>
-          <button id="btn-motion-play" class="hud-btn" data-i18n="motion_play">PLAY</button>
-          <input id="slider-motion" class="mini-range" type="range" min="0" max="100" step="1" value="0" />
-        </div>
-      </div>
-
-      <!-- Bottom-Right Thermal Scale Legend -->
-      <div id="heatmap-legend" class="heatmap-legend hidden">
-        <div class="legend-title">
-          <span id="legend-label">VON MISES MPa</span>
-          <span id="legend-yield" class="mono">YIELD 50</span>
-        </div>
-        <div id="legend-bar" class="legend-bar"></div>
-        <div class="legend-ticks">
-          <span id="legend-min">0.0</span>
-          <span id="legend-mid">2.5</span>
-          <span id="legend-max">5.0 MPa</span>
+        <!-- Bottom-Right Thermal Scale Legend -->
+        <div id="heatmap-legend" class="heatmap-legend hidden">
+          <div class="legend-title">
+            <span id="legend-label">VON MISES MPa</span>
+            <span id="legend-yield" class="mono">YIELD 50</span>
+          </div>
+          <div id="legend-bar" class="legend-bar"></div>
+          <div class="legend-ticks">
+            <span id="legend-min">0.0</span>
+            <span id="legend-mid">2.5</span>
+            <span id="legend-max">5.0 MPa</span>
+          </div>
         </div>
       </div>
     </section>

@@ -177,8 +177,8 @@ fn parse_3dmodel_xml(filename: &str, xml: &str) -> Result<Scene> {
         {
             continue;
         }
-        if tag_body.starts_with('/') {
-            let close_name = tag_body[1..].trim();
+        if let Some(stripped) = tag_body.strip_prefix('/') {
+            let close_name = stripped.trim();
             if close_name == "object" {
                 if let Some(obj) = cur_obj.take() {
                     if !obj.mesh.triangles.is_empty() {

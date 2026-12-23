@@ -391,15 +391,29 @@ html, body {
   display: none;
 }
 
+/* Unified Bottom Instrument Bar (Zero Overlap Guarantee) */
+.hud-bottom {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.hud-bottom > * {
+  pointer-events: auto;
+}
+
 /* Bottom-Left Live WASM Telemetry Pill */
 .telemetry-pill {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  z-index: 10;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   background: var(--hud-bg);
   border: 1px solid var(--border);
   border-radius: 3px;
@@ -410,6 +424,8 @@ html, body {
   color: var(--ink);
   box-shadow: var(--hud-shadow);
   backdrop-filter: blur(8px);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .tel-dot {
@@ -434,11 +450,6 @@ html, body {
 
 /* Bottom-Center Instrument Control Rail */
 .viewport-rail {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -448,7 +459,13 @@ html, body {
   padding: 5px 10px;
   box-shadow: var(--hud-shadow);
   backdrop-filter: blur(8px);
-  max-width: calc(100% - 260px);
+  margin: 0 auto;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.viewport-rail.hidden {
+  display: none;
 }
 
 .rail-section {
@@ -461,10 +478,9 @@ html, body {
   display: none;
 }
 
-.rail-divider {
-  width: 1px;
-  height: 18px;
-  background: var(--border);
+.rail-section:not(.hidden) ~ .rail-section:not(.hidden) {
+  border-left: 1px solid var(--border);
+  padding-left: 10px;
 }
 
 .rail-label {
@@ -481,29 +497,26 @@ html, body {
   font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
-  min-width: 34px;
+  min-width: 32px;
   text-align: right;
 }
 
 .mini-range {
-  width: 82px;
+  width: 76px;
   accent-color: var(--accent);
   cursor: pointer;
 }
 
 /* Bottom-Right Thermal Scale Legend */
 .heatmap-legend {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  z-index: 10;
   background: var(--hud-bg);
   border: 1px solid var(--border);
   border-radius: 3px;
   padding: 7px 10px;
-  width: 176px;
+  width: 172px;
   box-shadow: var(--hud-shadow);
   backdrop-filter: blur(8px);
+  flex-shrink: 0;
 }
 
 .heatmap-legend.hidden {

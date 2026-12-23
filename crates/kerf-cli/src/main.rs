@@ -166,8 +166,8 @@ fn run(cli: Cli) -> Result<(), String> {
                 );
             } else {
                 println!(
-                    "{:<16} {:<36} {:>5}  {:>6}  {}",
-                    "PRESET", "TITLE", "PARTS", "MOTION", "PARAMETERS"
+                    "{:<16} {:<36} {:>5}  {:>6}  PARAMETERS",
+                    "PRESET", "TITLE", "PARTS", "MOTION"
                 );
                 println!("{}", "-".repeat(104));
                 for p in list {
