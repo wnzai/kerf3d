@@ -1,0 +1,15 @@
+[package]
+name = "kerf-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "WebAssembly bindings for Kerf3D core engine"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+kerf-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true

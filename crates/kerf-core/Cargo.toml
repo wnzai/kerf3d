@@ -1,0 +1,14 @@
+[package]
+name = "kerf-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure-Rust parametric 3D modeling, CSG/mesh engine, printability & load analysis, and STL/OBJ/3MF/STEP I/O"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+thiserror.workspace = true
+flate2.workspace = true
+crc32fast.workspace = true

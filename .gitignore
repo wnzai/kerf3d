@@ -1,0 +1,8 @@
+/target
+Cargo.lock
+*.stl
+*.obj
+*.3mf
+*.step
+*.stp
+.DS_Store
